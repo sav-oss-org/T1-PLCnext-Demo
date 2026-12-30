@@ -15,6 +15,15 @@ A5HL6_info = { lamp = A5HL6 }
 A5HL7_info = { lamp = A5HL7 }
 A5HL8_info = { lamp = A5HL8 }
 
+-- Генераторы виртуальных устройств SMOKE_* (smoke-тесты каналов Monitor)
+smoke = {}
+smoke.bool_period  = 5000   -- мс, период меандра SMOKE_BOOL
+smoke.bool2_period = 20000  -- мс, период меандра SMOKE_BOOL2
+smoke.float_period = 60000  -- мс, период развёртки SMOKE_FLOAT 0..100
+smoke.int_step_ms  = 1000   -- мс, шаг счётчика SMOKE_INT
+smoke.int_max      = 100    -- верхняя граница счётчика SMOKE_INT
+smoke.float_high   = 90     -- граница тревоги SMOKE_FLOAT
+
 function user_init()
     local delay = 5000
     local delta = 200
@@ -27,6 +36,14 @@ function user_init()
     A5HL6_info.start_time = A5HL5_info.start_time - delta
     A5HL7_info.start_time = A5HL6_info.start_time - delta
     A5HL8_info.start_time = A5HL7_info.start_time - delta
+
+    smoke.t_bool  = get_millisec()
+    smoke.bool_state = 0
+    smoke.t_bool2 = get_millisec()
+    smoke.bool2_state = 0
+    smoke.t_float = get_millisec()
+    smoke.t_int   = get_millisec()
+    smoke.int_val = 0
 end
 
 function blink( info )
@@ -78,6 +95,35 @@ function user_eval()
 	HLA1:off()
         HLA1:turn_on_red()
     end
+
+    -- SMOKE_BOOL / SMOKE_BOOL2 — меандр 0/1
+    if get_delta_millisec( smoke.t_bool ) > smoke.bool_period then
+        if smoke.bool_state == 1 then smoke.bool_state = 0 else smoke.bool_state = 1 end
+        smoke.t_bool = get_millisec()
+    end
+    SMOKE_BOOL:set_state( smoke.bool_state )
+
+    if get_delta_millisec( smoke.t_bool2 ) > smoke.bool2_period then
+        if smoke.bool2_state == 1 then smoke.bool2_state = 0 else smoke.bool2_state = 1 end
+        smoke.t_bool2 = get_millisec()
+    end
+    SMOKE_BOOL2:set_state( smoke.bool2_state )
+
+    -- SMOKE_FLOAT — развёртка 0..100 и назад, тревога при превышении порога
+    local fphase = ( get_delta_millisec( smoke.t_float ) % smoke.float_period ) / smoke.float_period
+    local ftri = ( fphase < 0.5 ) and ( fphase * 2 ) or ( ( 1 - fphase ) * 2 )
+    local fval = ftri * 100
+    SMOKE_FLOAT:set_value( fval )
+    -- У виртуального AO нет состояния (set_state); порог тревоги проверяется
+    -- на стороне SCADA по значению F (см. Alarms/Alarms.yml).
+
+    -- SMOKE_INT — счётчик 0..100, шаг 1
+    if get_delta_millisec( smoke.t_int ) > smoke.int_step_ms then
+        smoke.int_val = smoke.int_val + 1
+        if smoke.int_val > smoke.int_max then smoke.int_val = 0 end
+        smoke.t_int = get_millisec()
+    end
+    SMOKE_INT:set_value( smoke.int_val )
 end
 ------------------------------------------------------------------------------
 ------------------------------------------------------------------------------

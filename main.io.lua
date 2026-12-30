@@ -1158,6 +1158,22 @@ devices =
         },
 
         {
+        name    = 'SMOKE_BOOL',
+        descr   = 'SMOKE: дискретный (виртуальный DO, управление из Lua)',
+        dtype   = 14,
+        subtype = 2, -- DST_DO_VIRT
+        article = '',
+        },
+
+        {
+        name    = 'SMOKE_BOOL2',
+        descr   = 'SMOKE: дискретный 2 (виртуальный DO, управление из Lua)',
+        dtype   = 14,
+        subtype = 2, -- DST_DO_VIRT
+        article = '',
+        },
+
+        {
         name    = 'A3AI1',
         descr   = '',
         dtype   = 15,
@@ -1231,6 +1247,22 @@ devices =
                 },
             },
         par = {0 --[[P_MIN_V]], 10 --[[P_MAX_V]] }
+        },
+
+        {
+        name    = 'SMOKE_FLOAT',
+        descr   = 'SMOKE: аналоговый (виртуальный AO), развёртка 0..100',
+        dtype   = 16,
+        subtype = 2, -- DST_AO_VIRT
+        article = '',
+        },
+
+        {
+        name    = 'SMOKE_INT',
+        descr   = 'SMOKE: счётчик (виртуальный AO), целое 0..100',
+        dtype   = 16,
+        subtype = 2, -- DST_AO_VIRT
+        article = '',
         },
 
         {
